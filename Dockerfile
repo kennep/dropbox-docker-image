@@ -2,15 +2,12 @@ FROM debian:trixie
 LABEL org.opencontainers.image.authors="Kenneth Wang Pedersen <kenneth@wangpedersen.com>"
 ARG DEBIAN_FRONTEND=noninteractive
 
-COPY dropbox_2022.12.05_amd64.deb /tmp/dropbox.deb
+COPY dropbox_2026.09.28_amd64.deb /tmp/dropbox.deb
 
-# The desktop package requires the obsolete libpango1.0-0 metapackage.
-# Extract only its CLI and install the runtime libraries from Trixie.
-RUN dpkg-deb -x /tmp/dropbox.deb /tmp/dropbox-package \
-	&& install -m 0755 /tmp/dropbox-package/usr/bin/dropbox /usr/bin/dropbox \
-	&& apt-get -qqy update \
-	&& apt-get -qqy install gnupg2 ca-certificates curl python3 python3-gpg \
-           procps lsb-release python3-gi gir1.2-gtk-4.0 libpango-1.0-0 libpangocairo-1.0-0 libatk1.0-0t64 \
+RUN apt-get -qqy update \
+	&& apt-get install -qqy /tmp/dropbox.deb \
+    # Note 'ca-certificates' dependency is required for 'dropbox start -i' to succeed
+	&& apt-get -qqy install gnupg2 ca-certificates curl dropbox python3-gpg \
            libatomic1 mesa-libgallium libxcb-glx0 libxcb-dri2-0 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxshmfence1 libxxf86vm1 \
            expect \
 	# Perform image clean up.
