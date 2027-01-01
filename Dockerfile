@@ -1,4 +1,4 @@
-FROM debian:bookworm
+FROM debian:trixie
 LABEL org.opencontainers.image.authors="Kenneth Wang Pedersen <kenneth@wangpedersen.com>"
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -8,7 +8,7 @@ RUN apt-get -qqy update \
 	&& apt-get install -qqy /tmp/dropbox.deb \
     # Note 'ca-certificates' dependency is required for 'dropbox start -i' to succeed
 	&& apt-get -qqy install gnupg2 ca-certificates curl dropbox python3-gpg \
-           libatomic1 libglapi-mesa libxcb-glx0 libxcb-dri2-0 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxshmfence1 libxxf86vm1 \
+           libatomic1 mesa-libgallium libxcb-glx0 libxcb-dri2-0 libxcb-dri3-0 libxcb-present0 libxcb-sync1 libxshmfence1 libxxf86vm1 \
            expect \
 	# Perform image clean up.
 	&& apt-get -qqy autoclean \
@@ -46,6 +46,14 @@ RUN mkdir -p /opt/dropbox \
 # Install init script and dropbox command line wrapper
 COPY run /root/
 COPY dropbox /usr/bin/dropbox
+
+# Check the CLI and downloaded daemon without linking an account.
+USER dropbox
+RUN dropbox-cli help >/dev/null \
+    && test -x /opt/dropbox/dropboxd \
+    && test -s /opt/dropbox/VERSION \
+    && cat /opt/dropbox/VERSION
+USER root
 
 WORKDIR /dbox/Dropbox
 EXPOSE 17500
